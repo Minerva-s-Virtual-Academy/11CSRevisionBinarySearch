@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCSE Computer Science: Binary Search Interactive Lab</title>
+  <!-- Tailwind CSS for clean, responsive, classroom-ready styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter font for crisp legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Smooth visual transitions for array boxes */
+    .array-cell {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    /* Custom subtle scrollbar for trace table on narrow mobile viewports */
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Main Iframe-Friendly Container (Max width 960px, clean padding, zero double-scrollbars) -->
+  <div class="max-w-[960px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Header Banner -->
+    <header class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 rounded-2xl p-5 sm:p-6 text-white shadow-md mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase mb-2">
+            <span>GCSE Computer Science</span>
+            <span>•</span>
+            <span>Searching Algorithms</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Binary Search Interactive Lab</h1>
+          <p class="text-indigo-100 text-sm sm:text-base mt-1">
+            Revise the theory, trace <code class="bg-indigo-900/50 px-1.5 py-0.5 rounded font-mono-code text-xs">low</code>, <code class="bg-indigo-900/50 px-1.5 py-0.5 rounded font-mono-code text-xs">high</code> &amp; <code class="bg-indigo-900/50 px-1.5 py-0.5 rounded font-mono-code text-xs">mid</code> step-by-step, and test your exam skills.
+          </p>
+        </div>
+        <div class="bg-indigo-900/40 border border-indigo-400/30 rounded-xl p-3 text-xs sm:text-right shrink-0">
+          <div class="text-indigo-200 font-medium">Key Prerequisite</div>
+          <div class="font-bold text-amber-300 text-sm mt-0.5">List MUST be Sorted!</div>
+          <div class="text-indigo-200 mt-0.5">Integer Division: <span class="font-mono-code text-white">(low + high) // 2</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Navigation Tabs -->
+    <nav aria-label="Learning Modes" class="grid grid-cols-3 gap-2 bg-slate-200/80 p-1.5 rounded-xl mb-6">
+      <button id="tab-recap" onclick="switchTab('recap')" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>1. Quick Recap</span>
+      </button>
+      <button id="tab-lab" onclick="switchTab('lab')" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span>2. Interactive Trace Lab</span>
+      </button>
+      <button id="tab-quiz" onclick="switchTab('quiz')" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+        <span>3. GCSE Quiz</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: QUICK RECAP (GCSE REVISION)                                -->
+    <!-- ===================================================================== -->
+    <section id="section-recap" class="space-y-5">
+
+      <!-- Core Rule Callout -->
+      <div class="bg-amber-50 border-l-4 border-amber-500 rounded-xl p-4 sm:p-5 shadow-sm flex items-start gap-3.5">
+        <div class="bg-amber-100 text-amber-700 p-2 rounded-lg shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h2 class="font-bold text-amber-950 text-base sm:text-lg">Golden Exam Rule: The List Must Be Sorted</h2>
+          <p class="text-amber-900 text-sm mt-1 leading-relaxed">
+            Binary Search uses a <strong>"divide and conquer"</strong> strategy. It repeatedly halves the search area by comparing the middle item to the target. If the list is <strong>not sorted</strong> (in ascending numerical or alphabetical order), discarding half the list could accidentally throw away the target item!
+          </p>
+        </div>
+      </div>
+
+      <!-- Step-by-Step GCSE Algorithm Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-extrabold">1</span>
+          Step-by-Step GCSE Algorithm (0-Based Indexing)
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <ol class="space-y-3 text-sm text-slate-700">
+            <li class="flex items-start gap-2.5">
+              <span class="bg-slate-100 text-slate-800 font-bold px-2 py-0.5 rounded text-xs mt-0.5">Step 1</span>
+              <span>Set <code class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-bold">low = 0</code> (first index) and <code class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-bold">high = length - 1</code> (last index).</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="bg-slate-100 text-slate-800 font-bold px-2 py-0.5 rounded text-xs mt-0.5">Step 2</span>
+              <span>Find the middle index using <strong>integer (floor) division</strong> (always round down):<br>
+                <code class="font-mono-code bg-indigo-50 border border-indigo-200 px-2 py-1 rounded text-indigo-900 font-bold inline-block mt-1">mid = (low + high) // 2</code>
+              </span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="bg-slate-100 text-slate-800 font-bold px-2 py-0.5 rounded text-xs mt-0.5">Step 3</span>
+              <span>Compare <code class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded font-semibold">list[mid]</code> with the <strong>target</strong>:
+                <ul class="list-disc pl-5 mt-1 space-y-1 text-slate-600">
+                  <li>If <code class="font-mono-code text-emerald-700 font-semibold">list[mid] == target</code> → <strong>Found!</strong> Stop searching.</li>
+                  <li>If <code class="font-mono-code text-amber-700 font-semibold">target &lt; list[mid]</code> → Discard right half: set <code class="font-mono-code font-bold text-slate-800">high = mid - 1</code>.</li>
+                  <li>If <code class="font-mono-code text-blue-700 font-semibold">target &gt; list[mid]</code> → Discard left half: set <code class="font-mono-code font-bold text-slate-800">low = mid + 1</code>.</li>
+                </ul>
+              </span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="bg-slate-100 text-slate-800 font-bold px-2 py-0.5 rounded text-xs mt-0.5">Step 4</span>
+              <span>Repeat Steps 2–3 until the target is found OR <code class="font-mono-code bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded font-bold">low &gt; high</code> (meaning the item is <strong>not in the list</strong>).</span>
+            </li>
+          </ol>
+
+          <!-- Exam Example Mini-Box -->
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-indigo-400 font-bold mb-2">Worked Exam Tip: Rounding Down</div>
+              <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                In OCR &amp; AQA GCSE exams, if <code class="font-mono-code text-amber-300">(low + high) / 2</code> gives a decimal like <code class="font-mono-code text-white">3.5</code>, you <strong>always round down</strong> to <code class="font-mono-code text-emerald-400 font-bold">3</code> (integer division <code class="font-mono-code">// 2</code>).
+              </p>
+              <div class="bg-slate-800/90 border border-slate-700 rounded-lg p-3 font-mono-code text-xs space-y-1.5">
+                <div class="text-slate-400"># Example: 8 items (indices 0 to 7)</div>
+                <div>low = <span class="text-indigo-300">0</span>, high = <span class="text-indigo-300">7</span></div>
+                <div>mid = (0 + 7) // 2 = <span class="text-emerald-400 font-bold">3</span>  <span class="text-slate-400">// NOT 3.5!</span></div>
+              </div>
+            </div>
+            <button onclick="switchTab('lab')" class="mt-4 w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm rounded-lg transition flex items-center justify-center gap-2">
+              <span>Try It Yourself in the Trace Lab</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Best Case, Average Case, Worst Case Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Best Case -->
+        <div class="bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full uppercase">Best Case</span>
+            <span class="font-mono-code text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">O(1) • 1 step</span>
+          </div>
+          <h4 class="font-bold text-slate-900 text-base">First Midpoint Checked</h4>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            The target item is located right at the very first <code class="font-mono-code text-slate-800">mid</code> index checked. Only <strong>1 comparison</strong> is needed regardless of list size!
+          </p>
+        </div>
+
+        <!-- Average Case -->
+        <div class="bg-white border border-blue-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="bg-blue-100 text-blue-800 text-xs font-extrabold px-2.5 py-1 rounded-full uppercase">Average Case</span>
+            <span class="font-mono-code text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">O(log₂ n)</span>
+          </div>
+          <h4 class="font-bold text-slate-900 text-base">Halving Each Step</h4>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Because the remaining list is halved on every comparison, even a list of <strong>1,000 items</strong> takes at most <strong>10 comparisons</strong>!
+          </p>
+        </div>
+
+        <!-- Worst Case -->
+        <div class="bg-white border border-rose-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="bg-rose-100 text-rose-800 text-xs font-extrabold px-2.5 py-1 rounded-full uppercase">Worst Case</span>
+            <span class="font-mono-code text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">O(log₂ n) + 1</span>
+          </div>
+          <h4 class="font-bold text-slate-900 text-base">Last Item or Not Found</h4>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Occurs when the target is at the very end of a sub-list (checked last) or is <strong>not in the list at all</strong>, forcing the algorithm to keep halving until <code class="font-mono-code text-slate-800">low &gt; high</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Binary Search vs Linear Search Comparison Table -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-hidden">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-3">Exam Comparison: Binary Search vs Linear Search</h3>
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">Feature</th>
+                <th class="py-2.5 px-3 font-bold text-indigo-700">Binary Search</th>
+                <th class="py-2.5 px-3 font-bold text-slate-700">Linear Search</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">List Prerequisite</td>
+                <td class="py-2.5 px-3 text-emerald-700 font-semibold">Must be sorted first</td>
+                <td class="py-2.5 px-3 text-slate-600">Works on unsorted or sorted lists</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">Speed on Large Lists</td>
+                <td class="py-2.5 px-3 text-emerald-700 font-semibold">Very fast (halves search area each step)</td>
+                <td class="py-2.5 px-3 text-slate-600">Slow (checks every item one by one)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">Best Case Comparisons</td>
+                <td class="py-2.5 px-3 font-mono-code">1 (target is first midpoint)</td>
+                <td class="py-2.5 px-3 font-mono-code">1 (target is first item at index 0)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">Worst Case (16 items)</td>
+                <td class="py-2.5 px-3 font-mono-code font-bold text-indigo-700">4–5 comparisons</td>
+                <td class="py-2.5 px-3 font-mono-code text-rose-700">16 comparisons</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: INTERACTIVE TRACE LAB                                      -->
+    <!-- ===================================================================== -->
+    <section id="section-lab" class="hidden space-y-5">
+
+      <!-- Lab Control Bar -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Data Type & Scenario Selectors -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div>
+              <label for="data-type-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Data Type</label>
+              <select id="data-type-select" onchange="resetLabWithSettings()" class="bg-slate-50 border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <option value="numbers">Sorted Numbers</option>
+                <option value="words">Sorted Words (A–Z)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="scenario-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Practice Scenario</label>
+              <select id="scenario-select" onchange="resetLabWithSettings()" class="bg-slate-50 border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <option value="random">Random Target</option>
+                <option value="best">Best Case (1st Midpoint)</option>
+                <option value="worst">Worst Case (Edge Item)</option>
+                <option value="notfound">Not In List (Exhaustive)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="size-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">List Length</label>
+              <select id="size-select" onchange="resetLabWithSettings()" class="bg-slate-50 border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <option value="7">7 items (0–6)</option>
+                <option value="8" selected>8 items (0–7)</option>
+                <option value="9">9 items (0–8)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Action Buttons & Live Stats -->
+          <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-center">
+                <div class="text-[10px] font-bold uppercase text-indigo-500">Target</div>
+                <div id="target-display" class="font-mono-code font-extrabold text-base sm:text-lg text-indigo-900">42</div>
+              </div>
+              <div class="bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl text-center">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Comparisons</div>
+                <div id="comparisons-display" class="font-mono-code font-extrabold text-base sm:text-lg text-slate-800">0</div>
+              </div>
+            </div>
+
+            <button onclick="resetLabWithSettings()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>New List</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Array Display Area -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-800">Sorted List Visualization</span>
+            <span id="scenario-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Random Target</span>
+          </div>
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-50 border-2 border-indigo-400 inline-block"></span> Active Range</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-300 border-2 border-amber-500 inline-block"></span> Midpoint</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 opacity-45 inline-block"></span> Discarded</span>
+          </div>
+        </div>
+
+        <!-- Array Boxes Container -->
+        <div id="array-container" class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-2.5 my-2">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Pointer Badges Row -->
+        <div id="pointer-summary" class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <div>
+            Current Search Bounds:
+            <span class="font-mono-code font-bold text-indigo-700">low = <span id="hint-low">0</span></span>,
+            <span class="font-mono-code font-bold text-indigo-700">high = <span id="hint-high">7</span></span>
+          </div>
+          <div class="text-slate-500">
+            0-based indices: <span class="font-mono-code">0</span> to <span id="max-index-label" class="font-mono-code">7</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Student Step Panel -->
+      <div class="bg-white border-2 border-indigo-100 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <!-- Phase A: Enter Low, High, Mid -->
+        <div id="phase-indices">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">A</span>
+              Step <span id="step-num-a">1</span>: Calculate the Indices
+            </h3>
+            <span class="text-xs font-mono-code text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">mid = (low + high) // 2</span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            Look at the active boxes above. Enter the current <strong class="text-slate-800">Low</strong> index, <strong class="text-slate-800">High</strong> index, and calculate the <strong class="text-indigo-700">Mid</strong> index (always round down!).
+          </p>
+
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-md">
+            <div>
+              <label for="input-low" class="block text-xs font-bold text-slate-700 mb-1">Low Index</label>
+              <input type="number" id="input-low" min="0" max="20" placeholder="?" class="w-full font-mono-code text-center text-base sm:text-lg font-bold bg-slate-50 border-2 border-slate-300 rounded-xl py-2 px-3 focus:outline-none focus:border-indigo-600 focus:bg-white" />
+            </div>
+            <div>
+              <label for="input-high" class="block text-xs font-bold text-slate-700 mb-1">High Index</label>
+              <input type="number" id="input-high" min="-1" max="20" placeholder="?" class="w-full font-mono-code text-center text-base sm:text-lg font-bold bg-slate-50 border-2 border-slate-300 rounded-xl py-2 px-3 focus:outline-none focus:border-indigo-600 focus:bg-white" />
+            </div>
+            <div>
+              <label for="input-mid" class="block text-xs font-bold text-indigo-700 mb-1">Mid Index</label>
+              <input type="number" id="input-mid" min="0" max="20" placeholder="?" class="w-full font-mono-code text-center text-base sm:text-lg font-bold bg-indigo-50/60 border-2 border-indigo-300 rounded-xl py-2 px-3 focus:outline-none focus:border-indigo-600 focus:bg-white" />
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <button onclick="checkIndicesStep()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition">
+              Check Indices &amp; Reveal Midpoint
+            </button>
+            <button onclick="fillHintIndices()" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 underline px-2 py-1">
+              Need a hint? Auto-fill indices
+            </button>
+          </div>
+        </div>
+
+        <!-- Phase B: Compare Midpoint Value with Target -->
+        <div id="phase-compare" class="hidden">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center">B</span>
+              Step <span id="step-num-b">1</span>: Compare <code class="font-mono-code text-indigo-700">list[mid]</code> with Target
+            </h3>
+            <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">1 Comparison Made</span>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-4 flex flex-wrap items-center justify-around gap-3 text-center">
+            <div>
+              <div class="text-[11px] font-bold uppercase text-slate-400">Midpoint Value <span id="compare-mid-idx" class="font-mono-code text-slate-600">(list[3])</span></div>
+              <div id="compare-mid-val" class="font-mono-code text-xl sm:text-2xl font-extrabold text-amber-600 mt-0.5">34</div>
+            </div>
+            <div class="text-slate-400 font-extrabold text-lg">VS</div>
+            <div>
+              <div class="text-[11px] font-bold uppercase text-slate-400">Target Value</div>
+              <div id="compare-target-val" class="font-mono-code text-xl sm:text-2xl font-extrabold text-indigo-700 mt-0.5">42</div>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm font-semibold text-slate-700 mb-3">What should the Binary Search algorithm do next?</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button onclick="checkDecision('found')" class="p-3 rounded-xl border-2 border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100 hover:border-emerald-400 text-left transition group">
+              <div class="font-bold text-emerald-900 text-xs sm:text-sm">Target Found!</div>
+              <div class="text-[11px] text-emerald-700 font-mono-code mt-0.5">target == list[mid]</div>
+            </button>
+
+            <button onclick="checkDecision('left')" class="p-3 rounded-xl border-2 border-amber-200 bg-amber-50/60 hover:bg-amber-100 hover:border-amber-400 text-left transition group">
+              <div class="font-bold text-amber-900 text-xs sm:text-sm">Discard Right Half</div>
+              <div class="text-[11px] text-amber-800 font-mono-code mt-0.5">target &lt; list[mid] (high = mid - 1)</div>
+            </button>
+
+            <button onclick="checkDecision('right')" class="p-3 rounded-xl border-2 border-blue-200 bg-blue-50/60 hover:bg-blue-100 hover:border-blue-400 text-left transition group">
+              <div class="font-bold text-blue-900 text-xs sm:text-sm">Discard Left Half</div>
+              <div class="text-[11px] text-blue-800 font-mono-code mt-0.5">target &gt; list[mid] (low = mid + 1)</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Phase C: Search Complete Summary -->
+        <div id="phase-complete" class="hidden">
+          <div id="complete-banner" class="rounded-xl p-4 sm:p-5 border">
+            <!-- Populated when search ends -->
+          </div>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button onclick="resetLabWithSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition">
+              Practice Another Search
+            </button>
+            <button onclick="switchTab('quiz')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+              Test Yourself in GCSE Quiz →
+            </button>
+          </div>
+        </div>
+
+        <!-- Constructive Feedback Banner -->
+        <div id="lab-feedback" class="hidden mt-4 p-3.5 rounded-xl text-xs sm:text-sm font-medium border"></div>
+      </div>
+
+      <!-- Live Trace Table -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Live GCSE Trace Table</h3>
+          <span class="text-xs text-slate-500">Updates automatically as you trace</span>
+        </div>
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-mono-code text-xs">
+                <th class="py-2 px-3">Step</th>
+                <th class="py-2 px-3">Low</th>
+                <th class="py-2 px-3">High</th>
+                <th class="py-2 px-3">Mid</th>
+                <th class="py-2 px-3">List[Mid]</th>
+                <th class="py-2 px-3">Decision / Action</th>
+              </tr>
+            </thead>
+            <tbody id="trace-table-body" class="divide-y divide-slate-200 font-mono-code text-xs sm:text-sm">
+              <tr>
+                <td colspan="6" class="py-4 px-3 text-center text-slate-400 font-sans italic">
+                  Complete Step 1 above to start recording rows in your trace table...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: GCSE SCENARIOS & EXAM QUIZ                                 -->
+    <!-- ===================================================================== -->
+    <section id="section-quiz" class="hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">GCSE Exam Scenarios Check</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Test your understanding of Best Case, Worst Case, Midpoints, and Prerequisites.</p>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-xl text-center shrink-0">
+            <span class="text-xs font-bold text-indigo-600 uppercase block">Score</span>
+            <span id="quiz-score-badge" class="font-mono-code font-extrabold text-lg text-indigo-900">0 / 6</span>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="divide-y divide-slate-200 mt-2">
+          <!-- Questions rendered by JS -->
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="renderQuiz()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            Reset Quiz
+          </button>
+          <div id="quiz-final-msg" class="text-xs sm:text-sm font-semibold text-indigo-700"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                            -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. TAB NAVIGATION LOGIC
+    // -------------------------------------------------------------------------
+    function switchTab(tabName) {
+      const tabs = ['recap', 'lab', 'quiz'];
+      tabs.forEach(t => {
+        const section = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          section.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. INTERACTIVE TRACE LAB STATE & DATA GENERATION
+    // -------------------------------------------------------------------------
+    const WORD_BANK = [
+      "Ant", "Bear", "Cat", "Dog", "Eagle", "Fox", "Goat", "Hawk",
+      "Iguana", "Jaguar", "Koala", "Lion", "Monkey", "Newt", "Owl",
+      "Panda", "Quail", "Rabbit", "Shark", "Tiger", "Urchin", "Viper", "Wolf", "Zebra"
+    ];
+
+    let labState = {
+      items: [],
+      target: null,
+      low: 0,
+      high: 7,
+      mid: null,
+      step: 1,
+      comparisons: 0,
+      midRevealed: false,
+      finished: false,
+      traceRows: []
+    };
+
+    function generateSortedNumbers(length) {
+      const nums = new Set();
+      while (nums.size < length) {
+        nums.add(Math.floor(Math.random() * 89) + 10); // 2-digit numbers 10..98
+      }
+      return Array.from(nums).sort((a, b) => a - b);
+    }
+
+    function generateSortedWords(length) {
+      // Pick evenly spaced or random subset from already-sorted WORD_BANK
+      const indices = new Set();
+      while (indices.size < length) {
+        indices.add(Math.floor(Math.random() * WORD_BANK.length));
+      }
+      return Array.from(indices).sort((a, b) => a - b).map(i => WORD_BANK[i]);
+    }
+
+    function resetLabWithSettings() {
+      const dataType = document.getElementById('data-type-select').value;
+      const scenario = document.getElementById('scenario-select').value;
+      const length = parseInt(document.getElementById('size-select').value, 10);
+
+      const items = dataType === 'numbers'
+        ? generateSortedNumbers(length)
+        : generateSortedWords(length);
+
+      let target;
+      const firstMid = Math.floor((0 + (length - 1)) / 2);
+
+      if (scenario === 'best') {
+        // Target is exact first midpoint
+        target = items[firstMid];
+      } else if (scenario === 'worst') {
+        // Target is at an extreme edge (index 0 or index length - 1)
+        target = Math.random() < 0.5 ? items[0] : items[length - 1];
+      } else if (scenario === 'notfound') {
+        // Generate a target strictly missing from items
+        if (dataType === 'numbers') {
+          let candidate = items[firstMid] + 1;
+          while (items.includes(candidate)) {
+            candidate += 1;
+          }
+          target = candidate;
+        } else {
+          const unused = WORD_BANK.filter(w => !items.includes(w));
+          target = unused[Math.floor(Math.random() * unused.length)];
+        }
+      } else {
+        // Random target from list
+        target = items[Math.floor(Math.random() * length)];
+      }
+
+      labState = {
+        items,
+        target,
+        low: 0,
+        high: length - 1,
+        mid: null,
+        step: 1,
+        comparisons: 0,
+        midRevealed: false,
+        finished: false,
+        traceRows: []
+      };
+
+      // Update UI badges
+      const scenarioNames = {
+        random: 'Random Target',
+        best: 'Best Case Scenario',
+        worst: 'Worst Case Scenario',
+        notfound: 'Target Not Found Scenario'
+      };
+      document.getElementById('scenario-badge').textContent = scenarioNames[scenario];
+      document.getElementById('target-display').textContent = target;
+      document.getElementById('comparisons-display').textContent = '0';
+      document.getElementById('max-index-label').textContent = length - 1;
+
+      // Reset phases
+      document.getElementById('phase-indices').classList.remove('hidden');
+      document.getElementById('phase-compare').classList.add('hidden');
+      document.getElementById('phase-complete').classList.add('hidden');
+      hideFeedback();
+
+      clearIndexInputs();
+      updateStepLabels();
+      renderArray();
+      renderTraceTable();
+    }
+
+    function clearIndexInputs() {
+      document.getElementById('input-low').value = '';
+      document.getElementById('input-high').value = '';
+      document.getElementById('input-mid').value = '';
+    }
+
+    function fillHintIndices() {
+      document.getElementById('input-low').value = labState.low;
+      document.getElementById('input-high').value = labState.high;
+      document.getElementById('input-mid').value = Math.floor((labState.low + labState.high) / 2);
+      showFeedback('info', `Hint applied: low = ${labState.low}, high = ${labState.high}, and (${labState.low} + ${labState.high}) // 2 = ${Math.floor((labState.low + labState.high) / 2)}. Now click "Check Indices & Reveal Midpoint".`);
+    }
+
+    function updateStepLabels() {
+      document.getElementById('step-num-a').textContent = labState.step;
+      document.getElementById('step-num-b').textContent = labState.step;
+      document.getElementById('hint-low').textContent = labState.low;
+      document.getElementById('hint-high').textContent = labState.high;
+    }
+
+    function renderArray() {
+      const container = document.getElementById('array-container');
+      container.innerHTML = '';
+
+      // Adjust responsive grid columns cleanly for 7, 8, or 9 items
+      const len = labState.items.length;
+      container.className = len === 9
+        ? 'grid grid-cols-3 sm:grid-cols-9 gap-2 my-2'
+        : len === 7
+          ? 'grid grid-cols-4 sm:grid-cols-7 gap-2 my-2'
+          : 'grid grid-cols-4 sm:grid-cols-8 gap-2 my-2';
+
+      labState.items.forEach((val, idx) => {
+        const isDiscarded = idx < labState.low || idx > labState.high;
+        const isMid = labState.midRevealed && idx === labState.mid;
+        const isFound = labState.finished && idx === labState.mid && val === labState.target;
+
+        let cardClasses = 'array-cell relative rounded-xl border-2 p-2.5 sm:p-3 text-center flex flex-col items-center justify-center select-none ';
+        if (isFound) {
+          cardClasses += 'bg-emerald-100 border-emerald-500 text-emerald-950 shadow-md scale-105';
+        } else if (isMid) {
+          cardClasses += 'bg-amber-100 border-amber-500 text-amber-950 shadow-md scale-105';
+        } else if (isDiscarded) {
+          cardClasses += 'bg-slate-100 border-slate-200 text-slate-400 opacity-40';
+        } else {
+          cardClasses += 'bg-indigo-50/70 border-indigo-300 text-slate-900';
+        }
+
+        // Pointer pills (L, H, M)
+        let badges = [];
+        if (!isDiscarded || isFound) {
+          if (idx === labState.low && !labState.finished) badges.push('<span class="bg-indigo-600 text-white px-1.5 py-0.2 rounded text-[10px] font-bold">L</span>');
+          if (idx === labState.high && !labState.finished) badges.push('<span class="bg-purple-600 text-white px-1.5 py-0.2 rounded text-[10px] font-bold">H</span>');
+          if (isMid) badges.push('<span class="bg-amber-600 text-white px-1.5 py-0.2 rounded text-[10px] font-bold">MID</span>');
+        }
+
+        const cell = document.createElement('div');
+        cell.className = cardClasses;
+        cell.innerHTML = `
+          <span class="text-[10px] font-mono-code font-bold uppercase tracking-wider ${isDiscarded ? 'text-slate-400' : 'text-slate-500'}">
+            idx ${idx}
+          </span>
+          <span class="font-mono-code font-extrabold text-sm sm:text-base my-1 truncate max-w-full">
+            ${val}
+          </span>
+          <div class="h-4 flex items-center justify-center gap-1">
+            ${badges.join('')}
+          </div>
+        `;
+        container.appendChild(cell);
+      });
+    }
+
+    function showFeedback(type, message) {
+      const box = document.getElementById('lab-feedback');
+      box.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-rose-900', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-indigo-50', 'border-indigo-300', 'text-indigo-900');
+
+      if (type === 'error') {
+        box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+      } else if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+      } else {
+        box.classList.add('bg-indigo-50', 'border-indigo-300', 'text-indigo-900');
+      }
+      box.innerHTML = message;
+    }
+
+    function hideFeedback() {
+      document.getElementById('lab-feedback').classList.add('hidden');
+    }
+
+    // Phase A Submission: Verify Low, High, Mid
+    function checkIndicesStep() {
+      const userLow = parseInt(document.getElementById('input-low').value, 10);
+      const userHigh = parseInt(document.getElementById('input-high').value, 10);
+      const userMid = parseInt(document.getElementById('input-mid').value, 10);
+
+      if (isNaN(userLow) || isNaN(userHigh) || isNaN(userMid)) {
+        showFeedback('error', 'Please enter numbers for <strong>Low</strong>, <strong>High</strong>, and <strong>Mid</strong> before checking.');
+        return;
+      }
+
+      if (userLow !== labState.low) {
+        showFeedback('error', `Check your <strong>Low</strong> index: the leftmost active box is at index <strong>${labState.low}</strong> (you entered ${userLow}).`);
+        return;
+      }
+
+      if (userHigh !== labState.high) {
+        showFeedback('error', `Check your <strong>High</strong> index: the rightmost active box is at index <strong>${labState.high}</strong> (you entered ${userHigh}).`);
+        return;
+      }
+
+      const expectedMid = Math.floor((labState.low + labState.high) / 2);
+      const exactAvg = (labState.low + labState.high) / 2;
+
+      if (userMid !== expectedMid) {
+        if (userMid === Math.ceil(exactAvg) && exactAvg % 1 !== 0) {
+          showFeedback('error', `Almost! <code>(${labState.low} + ${labState.high}) / 2 = ${exactAvg}</code>. Remember: in GCSE Binary Search we always <strong>round down</strong> (integer division <code>// 2</code>), so <code>mid = ${expectedMid}</code>.`);
+        } else {
+          showFeedback('error', `Incorrect <strong>Mid</strong> index. Calculate <code>(${labState.low} + ${labState.high}) // 2 = ${expectedMid}</code>.`);
+        }
+        return;
+      }
+
+      // Indices correct! Reveal midpoint and increment comparison count
+      labState.mid = expectedMid;
+      labState.midRevealed = true;
+      labState.comparisons += 1;
+      document.getElementById('comparisons-display').textContent = labState.comparisons;
+
+      // Transition from Phase A to Phase B
+      document.getElementById('phase-indices').classList.add('hidden');
+      document.getElementById('phase-compare').classList.remove('hidden');
+
+      document.getElementById('compare-mid-idx').textContent = `(list[${expectedMid}])`;
+      document.getElementById('compare-mid-val').textContent = labState.items[expectedMid];
+      document.getElementById('compare-target-val').textContent = labState.target;
+
+      showFeedback('success', `Spot on! <code>(${labState.low} + ${labState.high}) // 2 = ${expectedMid}</code>. Now inspect <code>list[${expectedMid}]</code> (<strong>${labState.items[expectedMid]}</strong>) against target <strong>${labState.target}</strong>.`);
+      renderArray();
+    }
+
+    // Phase B Submission: Compare list[mid] with Target
+    function checkDecision(choice) {
+      const midVal = labState.items[labState.mid];
+      const target = labState.target;
+
+      let correctChoice = '';
+      if (target === midVal) correctChoice = 'found';
+      else if (target < midVal) correctChoice = 'left';
+      else correctChoice = 'right';
+
+      if (choice !== correctChoice) {
+        if (correctChoice === 'found') {
+          showFeedback('error', `Look closely! <code>list[${labState.mid}]</code> is <strong>${midVal}</strong> and your target is <strong>${target}</strong> — they match! Click <strong>Target Found!</strong>`);
+        } else if (correctChoice === 'left') {
+          showFeedback('error', `Not quite: since the list is sorted and <strong>${target} &lt; ${midVal}</strong>, the target cannot be in the right half. We must discard the right half (<code>high = mid - 1</code>).`);
+        } else {
+          showFeedback('error', `Not quite: since the list is sorted and <strong>${target} &gt; ${midVal}</strong>, the target cannot be in the left half. We must discard the left half (<code>low = mid + 1</code>).`);
+        }
+        return;
+      }
+
+      // Record trace row
+      let actionText = '';
+      if (correctChoice === 'found') {
+        actionText = `Match! Found at index ${labState.mid}`;
+      } else if (correctChoice === 'left') {
+        actionText = `${target} < ${midVal} → Discard right (high = ${labState.mid - 1})`;
+      } else {
+        actionText = `${target} > ${midVal} → Discard left (low = ${labState.mid + 1})`;
+      }
+
+      labState.traceRows.push({
+        step: labState.step,
+        low: labState.low,
+        high: labState.high,
+        mid: labState.mid,
+        midVal: midVal,
+        action: actionText
+      });
+      renderTraceTable();
+
+      // Apply state update
+      if (correctChoice === 'found') {
+        finishSearch(true);
+        return;
+      }
+
+      if (correctChoice === 'left') {
+        labState.high = labState.mid - 1;
+      } else {
+        labState.low = labState.mid + 1;
+      }
+
+      // Check if search space is now exhausted (low > high)
+      if (labState.low > labState.high) {
+        labState.traceRows.push({
+          step: labState.step + 1,
+          low: labState.low,
+          high: labState.high,
+          mid: '-',
+          midVal: '-',
+          action: `low (${labState.low}) > high (${labState.high}) → Not in list!`
+        });
+        renderTraceTable();
+        finishSearch(false);
+        return;
+      }
+
+      // Continue to next step
+      labState.step += 1;
+      labState.midRevealed = false;
+      labState.mid = null;
+
+      clearIndexInputs();
+      updateStepLabels();
+      renderArray();
+
+      document.getElementById('phase-compare').classList.add('hidden');
+      document.getElementById('phase-indices').classList.remove('hidden');
+
+      showFeedback('success', `Correct! ${actionText}. Now enter the new <strong>Low</strong>, <strong>High</strong>, and <strong>Mid</strong> indices for Step ${labState.step}.`);
+    }
+
+    function finishSearch(wasFound) {
+      labState.finished = true;
+      renderArray();
+
+      document.getElementById('phase-indices').classList.add('hidden');
+      document.getElementById('phase-compare').classList.add('hidden');
+      document.getElementById('phase-complete').classList.remove('hidden');
+      hideFeedback();
+
+      const banner = document.getElementById('complete-banner');
+      const len = labState.items.length;
+      const maxTheoretical = Math.floor(Math.log2(len)) + 1;
+
+      if (wasFound) {
+        const isBest = labState.comparisons === 1;
+        banner.className = 'rounded-xl p-4 sm:p-5 border bg-emerald-50 border-emerald-300 text-emerald-950';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2 font-extrabold text-base sm:text-lg text-emerald-800">
+            <span>Target "${labState.target}" Found at Index ${labState.mid}!</span>
+            ${isBest ? '<span class="bg-emerald-600 text-white text-xs px-2.5 py-0.5 rounded-full">Best Case: 1 Comparison!</span>' : ''}
+          </div>
+          <p class="text-xs sm:text-sm text-emerald-900 mt-1.5 leading-relaxed">
+            You found the item in <strong>${labState.comparisons} comparison${labState.comparisons === 1 ? '' : 's'}</strong> out of a list of ${len} items.
+            ${isBest
+              ? 'Because the target was at the very first midpoint checked, this demonstrates the <strong>Best Case O(1)</strong>.'
+              : `For a list of ${len} items, the maximum possible comparisons in Binary Search is <strong>${maxTheoretical}</strong> (compared to ${len} in a Linear Search!).`}
+          </p>
+        `;
+      } else {
+        banner.className = 'rounded-xl p-4 sm:p-5 border bg-amber-50 border-amber-300 text-amber-950';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2 font-extrabold text-base sm:text-lg text-amber-900">
+            <span>Search Complete: "${labState.target}" Is Not In The List</span>
+            <span class="bg-amber-600 text-white text-xs px-2.5 py-0.5 rounded-full">Worst Case</span>
+          </div>
+          <p class="text-xs sm:text-sm text-amber-900 mt-1.5 leading-relaxed">
+            Because <code class="font-mono-code font-bold">low (${labState.low}) &gt; high (${labState.high})</code>, there are no active elements left to check.
+            Exhausting the list took <strong>${labState.comparisons} comparisons</strong> — this is a classic <strong>Worst Case</strong> scenario for Binary Search!
+          </p>
+        `;
+      }
+    }
+
+    function renderTraceTable() {
+      const tbody = document.getElementById('trace-table-body');
+      if (labState.traceRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-4 px-3 text-center text-slate-400 font-sans italic">
+              Complete Step 1 above to start recording rows in your trace table...
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = labState.traceRows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-bold text-slate-800">${r.step}</td>
+          <td class="py-2 px-3 text-indigo-700 font-semibold">${r.low}</td>
+          <td class="py-2 px-3 text-purple-700 font-semibold">${r.high}</td>
+          <td class="py-2 px-3 text-amber-700 font-bold">${r.mid}</td>
+          <td class="py-2 px-3 font-bold text-slate-900">${r.midVal}</td>
+          <td class="py-2 px-3 font-sans text-xs sm:text-sm text-slate-700">${r.action}</td>
+        </tr>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. GCSE EXAM SCENARIOS QUIZ
+    // -------------------------------------------------------------------------
+    const QUIZ_QUESTIONS = [
+      {
+        q: "1. What is the essential precondition before a Binary Search can be performed on a list?",
+        options: [
+          "The list must contain an even number of items",
+          "The list must be sorted in ascending or descending order",
+          "The list must only contain integers",
+          "The target item must be in the list"
+        ],
+        answer: 1,
+        explanation: "Binary Search works by discarding half the list based on whether the target is higher or lower than the midpoint. This only works reliably if the list is already sorted."
+      },
+      {
+        q: "2. A sorted list has 10 items (indices 0 to 9). On the first step, low = 0 and high = 9. What is the GCSE midpoint index?",
+        options: [
+          "5",
+          "4.5",
+          "4",
+          "3"
+        ],
+        answer: 2,
+        explanation: "Using integer (floor) division: (0 + 9) // 2 = 4.5, which always rounds down to index 4."
+      },
+      {
+        q: "3. Which scenario represents the BEST CASE for a Binary Search on a list of 1,000 sorted items?",
+        options: [
+          "The target is at index 0 (the first item)",
+          "The target is at index 999 (the last item)",
+          "The target is at the exact first midpoint checked",
+          "The target is not in the list at all"
+        ],
+        answer: 2,
+        explanation: "In the Best Case, the target is located at the initial midpoint index, so it is found in just 1 comparison (O(1))."
+      },
+      {
+        q: "4. What is the MAXIMUM number of comparisons needed to search a sorted list of 16 items using Binary Search?",
+        options: [
+          "16 comparisons",
+          "8 comparisons",
+          "5 comparisons",
+          "2 comparisons"
+        ],
+        answer: 2,
+        explanation: "Each comparison halves the remaining list: 16 → 8 → 4 → 2 → 1 (4 halvings plus checking the final 1 element = 5 comparisons max, since log₂(16) + 1 = 5)."
+      },
+      {
+        q: "5. During a Binary Search, if the target value is LESS than list[mid], how are the pointers updated?",
+        options: [
+          "low = mid + 1",
+          "high = mid - 1",
+          "low = mid - 1",
+          "high = mid + 1"
+        ],
+        answer: 1,
+        explanation: "If target < list[mid], the target must be in the left half. We discard mid and everything to its right by setting high = mid - 1."
+      },
+      {
+        q: "6. How does a Binary Search know when a target item is NOT present in the list?",
+        options: [
+          "When mid equals 0",
+          "When low becomes greater than high (low > high)",
+          "When list[mid] equals -1",
+          "After checking half of the items"
+        ],
+        answer: 1,
+        explanation: "When the search space shrinks to zero elements, the low pointer crosses past the high pointer (low > high), proving the target is absent."
+      }
+    ];
+
+    let userQuizAnswers = {};
+
+    function renderQuiz() {
+      userQuizAnswers = {};
+      updateQuizScore();
+      const container = document.getElementById('quiz-container');
+      document.getElementById('quiz-final-msg').textContent = '';
+
+      container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => `
+        <div class="py-4 first:pt-2 last:pb-2">
+          <p class="font-bold text-slate-900 text-sm sm:text-base mb-2.5">${item.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="q-options-${qIdx}">
+            ${item.options.map((opt, oIdx) => `
+              <button
+                onclick="selectQuizOption(${qIdx}, ${oIdx})"
+                id="q-${qIdx}-opt-${oIdx}"
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs sm:text-sm font-medium text-slate-700 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="q-exp-${qIdx}" class="hidden mt-2.5 p-3 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+      `).join('');
+    }
+
+    function selectQuizOption(qIdx, oIdx) {
+      if (userQuizAnswers[qIdx] !== undefined) return; // Lock once answered
+      userQuizAnswers[qIdx] = oIdx;
+
+      const question = QUIZ_QUESTIONS[qIdx];
+      const isCorrect = oIdx === question.answer;
+
+      // Style all options for this question
+      question.options.forEach((_, idx) => {
+        const btn = document.getElementById(`q-${qIdx}-opt-${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/50');
+        if (idx === question.answer) {
+          btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950', 'font-bold');
+        } else if (idx === oIdx && !isCorrect) {
+          btn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      const expBox = document.getElementById(`q-exp-${qIdx}`);
+      expBox.classList.remove('hidden');
+      if (isCorrect) {
+        expBox.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200');
+        expBox.innerHTML = `<strong>Correct!</strong> ${question.explanation}`;
+      } else {
+        expBox.classList.add('bg-rose-50', 'text-rose-900', 'border', 'border-rose-200');
+        expBox.innerHTML = `<strong>Not quite.</strong> ${question.explanation}`;
+      }
+
+      updateQuizScore();
+    }
+
+    function updateQuizScore() {
+      const answeredCount = Object.keys(userQuizAnswers).length;
+      let correctCount = 0;
+      Object.entries(userQuizAnswers).forEach(([qIdx, oIdx]) => {
+        if (QUIZ_QUESTIONS[qIdx].answer === oIdx) correctCount++;
+      });
+
+      document.getElementById('quiz-score-badge').textContent = `${correctCount} / ${QUIZ_QUESTIONS.length}`;
+
+      if (answeredCount === QUIZ_QUESTIONS.length) {
+        const msg = correctCount === QUIZ_QUESTIONS.length
+          ? "Full marks! You're ready for GCSE Binary Search exam questions."
+          : `You scored ${correctCount} out of ${QUIZ_QUESTIONS.length}. Review any explanations above or practice in the Trace Lab!`;
+        document.getElementById('quiz-final-msg').textContent = msg;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. INITIALIZE ON PAGE LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      resetLabWithSettings();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
